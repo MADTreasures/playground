@@ -35,13 +35,18 @@ Hardware.
 
 ## Downloads
 
-- **Fertige App**: [`dist/Fluency-1.8.0.apk`](../dist/Fluency-1.8.0.apk) (arm64, signiert). Sie
-  installiert sich als Update über 1.0.0 bis 1.7.0, die heruntergeladenen Modelle und deine
-  Wortlisten bleiben erhalten.
-- **Projekt für Android Studio**: [`dist/Fluency-AndroidStudio-1.8.0.zip`](../dist/Fluency-AndroidStudio-1.8.0.zip)
+- **Fertige App**: [`dist/Fluency-1.9.0.apk`](../dist/Fluency-1.9.0.apk) (arm64, signiert).
+  - **Ab 1.9.0 ist sie mit einem neuen Schlüssel signiert** (Zertifikat SHA-256
+    `63:02:5A:48:…:5C:AF:FC`; bis 1.8.0 war es `81:05:E7:DE:…:9C:6A`). Android installiert sie
+    deshalb nicht über 1.8.0 und älter.
+  - Umstieg von 1.8.0 oder älter: eigene Wortlisten pro Sprache exportieren (Optionen →
+    „Doppeldeutige Wörter“ → Sprache → ⋮ → „Datei exportieren …“), Fluency deinstallieren, 1.9.0
+    installieren, die Modelle neu laden und die Wortlisten wieder importieren. Die Einstellungen
+    beginnen neu.
+  - Spätere Versionen installieren sich wieder als Update, solange sie mit dem neuen Schlüssel
+    signiert sind.
+- **Projekt für Android Studio**: [`dist/Fluency-AndroidStudio-1.9.0.zip`](../dist/Fluency-AndroidStudio-1.9.0.zip)
   (enthält alle nativen Quellen und die fertig gebauten NPU-Bibliotheken, keine Submodule)
-- **1.9.0** (Brille) gibt es noch nicht als fertige APK und ZIP. Sie steckt im Quellcode dieses Repos;
-  gebaut wird sie wie unten beschrieben, mit deinem Schlüssel, damit die Modelle erhalten bleiben.
 
 ## In Android Studio bauen
 
@@ -350,8 +355,10 @@ keyPassword=…
 ```
 
 oder per Umgebungsvariablen `FLUENCY_KEYSTORE`, `FLUENCY_KEYSTORE_PASSWORD`, `FLUENCY_KEY_ALIAS`,
-`FLUENCY_KEY_PASSWORD`. Updates müssen mit **demselben Schlüssel** signiert werden (Zertifikat
-SHA-256 `81:05:E7:DE:…:9C:6A`), sonst verweigert Android die Installation über die alte Version.
+`FLUENCY_KEY_PASSWORD`. Updates müssen mit **demselben Schlüssel** signiert werden, sonst
+verweigert Android die Installation über die alte Version. Zertifikat SHA-256 ab 1.9.0:
+`63:02:5A:48:D6:E5:97:99:70:44:26:45:8F:F7:C4:1A:3D:FB:F1:4C:C3:5D:91:E9:75:7B:90:31:F2:5C:AF:FC`
+(Datei `fluency-release-2.jks`, Alias `fluency`); bis 1.8.0: `81:05:E7:DE:…:9C:6A`.
 
 In einer Cloud-Umgebung, in der Geheimnisse nur Umgebungsvariablen sein können (z. B. Claude Code
 im Web), kommt die Schlüsseldatei selbst als Text in `FLUENCY_KEYSTORE_BASE64`. Der Build schreibt
@@ -510,6 +517,11 @@ Parakeet-TDT 0.6B v3: 365 ms für 6,6 s Audio (Echtzeitfaktor 0,055).
   Handy): Verbinden, Ton der Uhr über Bluetooth, Verzögerung bis zum Untertitel auf der Brille. Dazu das
   Handy-Mikrofon im Hintergrund über den Vordergrund-Dienst (Android 17), die Mitteilung mit
   „Ausschalten“ und das Merken des Zertifikats von G2 Handy.
+- **Live und Gespräch seit 1.9.0**: Beide laden ihre Modelle jetzt über dieselbe Stelle wie die Brille
+  (`PipelineFactory`). Der Code ist gegengelesen und macht dasselbe wie vorher; mit echten Modellen
+  wurde er noch nicht gestartet, das geht erst auf dem Handy.
+- **Installation von 1.9.0**: Deinstallieren der alten Version, Neuinstallation mit dem neuen
+  Schlüssel, Modelle neu laden, Wortlisten exportieren und wieder importieren.
 
 ## Lizenzen
 
