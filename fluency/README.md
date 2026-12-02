@@ -321,6 +321,15 @@ echo "sdk.dir=/pfad/zum/android-sdk" > local.properties
 ./gradlew :app:assembleDebug                 # oder assembleRelease (siehe Signieren)
 ```
 
+**Frische Linux-Maschine ohne Android Studio** (Cloud-Sitzung, CI): `tools/setup-android-sdk.sh`
+installiert genau diese SDK-Teile nach `/opt/android-sdk` (oder `$ANDROID_HOME`) und schreibt
+`local.properties`. Antwortet Maven Central mit „429 Too Many Requests“, was bei den geteilten Adressen
+von Cloud-Maschinen üblich ist, holt `tools/setup-android-sdk.sh --maven-mirror` die Bibliotheken
+stattdessen aus Googles Spiegel von Maven Central, auch die Android-Jars von Robolectric. Das ist
+ein Init-Skript in `~/.gradle/init.d` und gilt nur auf dieser Maschine; das Projekt selbst bleibt
+bei Maven Central. Gemessen am 2.12.2026 auf 4 Kernen: SDK 1 Minute, erster `assembleDebug` 5
+Minuten, `assembleRelease` danach 2,5 Minuten.
+
 Die nativen Abhängigkeiten liegen als Kopie in `third_party/`, gekürzt auf das, was der Build
 braucht. Herkunft und Commit stehen jeweils in `VENDORED_FROM`. Aktualisieren:
 `tools/vendor-third-party.sh` (Commits im Skript anpassen). Das Android-Studio-ZIP erzeugt
@@ -369,7 +378,10 @@ Tests laufen immer. Erwartete Ordnerstruktur (Standard: `test-models/` im Projek
 `llm/` (die drei GGUF-Dateien), `parakeet-v3/` (encoder/decoder/joiner.int8.onnx, tokens.txt,
 test_wavs/), `whisper-turbo/`, `swiss-whisper/ggml-model-q5_0.bin`, `vad/silero_vad_v5.onnx`.
 
-146 Tests in 26 Klassen, alle grün:
+172 Tests in 30 Klassen. Stand 1.9.0 (2.12.2026, frische Maschine): 163 grün, 0 Fehler. Die 9
+Tests mit echten Modellen liefen dabei nicht, weil Modelle und x86-Bibliotheken dort fehlten. Sie
+waren mit 1.8.0 alle grün, und was sie prüfen (nativer Code, Übersetzungs-Engine, Spracherkennung,
+`LivePipeline`, Benchmark), ist seit 1.8.0 unverändert:
 
 - **Logik**: Schweizer Schreibweise, Satz-Segmentierung, Spracherkennung per Stoppwörtern/Schrift,
   Prompt-Formate, Modell-Routing, Katalog (gepinnte URLs, SHA-256), **Downloader** (Fortsetzen nach
